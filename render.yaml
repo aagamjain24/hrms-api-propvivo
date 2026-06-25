@@ -1,0 +1,36 @@
+databases:
+  - name: hrms-db
+    databaseName: HRMS
+    user: hrms_user
+    plan: free
+
+services:
+  - type: web
+    name: hrms-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /graphql
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://+:8080
+      - key: ConnectionStrings__Postgres__ConnectionString
+        fromDatabase:
+          name: hrms-db
+          property: connectionString
+      - key: Jwt__Key
+        value: HRMS_JWT_Secret_Key_For_Placement_Assignment_2025_Must_Be_32_Chars_Min
+      - key: Jwt__Issuer
+        value: HRMS.API
+      - key: Jwt__Audience
+        value: HRMS.Client
+      - key: Jwt__ExpiryMinutes
+        value: "60"
+      - key: GraphQL__AllowIntrospection
+        value: "true"
+      - key: GraphQL__Tool__Enable
+        value: "true"
+      - key: Cors__AllowedOrigins__0
+        value: https://hrms-frontend.onrender.com
